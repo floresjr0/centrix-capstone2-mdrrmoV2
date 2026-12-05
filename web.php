@@ -218,7 +218,7 @@ function downloadAPK() {
   // Create a temporary anchor element
   const link = document.createElement('a');
   link.href = apkPath;
-  link.download = 'MDRRMO_San_Ildefonso.apk';
+  link.download = 'CENTRIX.apk';
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
