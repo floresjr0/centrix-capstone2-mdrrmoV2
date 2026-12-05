@@ -1820,9 +1820,43 @@ window.addEventListener('pagehide', () => {
 function startStatusPolling() {
   stopStatusPolling();
   statusPollTimer = setInterval(pollCenterStatus, STATUS_POLL_INTERVAL);
+  arrivalPollTimer = setInterval(pollArrivalStatus, ARRIVAL_POLL_INTERVAL);
 }
 function stopStatusPolling() {
   if (statusPollTimer) { clearInterval(statusPollTimer); statusPollTimer = null; }
+  if (arrivalPollTimer) { clearInterval(arrivalPollTimer); arrivalPollTimer = null; }
+}
+
+// ─── ARRIVAL RECORDED BY COORDINATOR ──────────────────────────────────────
+// When the center's coordinator clicks "Record arrival", the tracking row
+// becomes 'arrived' (or 'partial_arrival'). End routing on this phone too.
+const ARRIVAL_POLL_INTERVAL = 10000;
+let arrivalPollTimer = null;
+let arrivalCheckBusy = false;
+function pollArrivalStatus() {
+  if (!isNavigating || arrivalCheckBusy) return;
+  arrivalCheckBusy = true;
+  fetch('citizen_track_navigation.php', {
+    method: 'POST', headers: { 'Content-Type':'application/json' }, credentials: 'same-origin',
+    body: JSON.stringify({ action:'status' }),
+  })
+    .then(r => r.ok ? r.json() : null)
+    .then(d => {
+      if (!d || !d.ok || !isNavigating) return;
+      if (d.status === 'arrived' || d.status === 'partial_arrival') onArrivalRecordedByCenter();
+    })
+    .catch(()=>{})
+    .finally(() => { arrivalCheckBusy = false; });
+}
+function onArrivalRecordedByCenter() {
+  // Clear first so stopNavigation() does NOT send 'cancel' (which deletes the arrived record).
+  _trackedCenterId = null;
+  speak('Your arrival has been recorded by the evacuation center.');
+  stopNavigation();
+  document.getElementById('arrivalOverlay').classList.add('show');
+  if (window.opener && !window.opener.closed) {
+    try { window.opener.postMessage({ type:'evac_arrived' }, window.location.origin); } catch(e){}
+  }
 }
 function pollCenterStatus() {
   if (!isNavigating || selectedCenterId === null) return;

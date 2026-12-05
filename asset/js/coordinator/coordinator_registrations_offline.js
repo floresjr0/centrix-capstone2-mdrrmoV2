@@ -204,6 +204,9 @@
   function bindAdjustForms() {
     document.querySelectorAll('form.inline-adjust').forEach(function (form) {
       if (form.dataset.coordAdjBound) return;
+      // Only +/- count forms. Other inline forms (e.g. remove_member) submit normally.
+      var actionInput = form.querySelector('input[name="action"]');
+      if (!actionInput || actionInput.value !== 'adjust') return;
       form.dataset.coordAdjBound = '1';
       form.addEventListener('submit', function (e) {
         handleAdjustSubmit(form, e);

@@ -34,9 +34,28 @@ if (!is_array($body) && !empty($_POST['action'])) {
 }
 $action = is_array($body) ? ($body['action'] ?? '') : '';
 
-if (!in_array($action, ['select', 'cancel', 'arrived'], true)) {
+if (!in_array($action, ['select', 'cancel', 'arrived', 'status'], true)) {
     http_response_code(400);
     echo json_encode(['ok' => false, 'error' => 'Invalid action.']);
+    exit;
+}
+
+// ── Read-only: current tracking status (used to end routing when the
+//    coordinator records the arrival at the center) ─────────────
+if ($action === 'status') {
+    try {
+        $stmt = $pdo->prepare("SELECT center_id, status FROM evac_navigation_tracking WHERE user_id = ? LIMIT 1");
+        $stmt->execute([$userId]);
+        $row = $stmt->fetch();
+        echo json_encode([
+            'ok'        => true,
+            'status'    => $row ? (string) $row['status'] : 'none',
+            'center_id' => $row ? (int) $row['center_id'] : null,
+        ]);
+    } catch (PDOException $e) {
+        http_response_code(500);
+        echo json_encode(['ok' => false, 'error' => 'Database error.']);
+    }
     exit;
 }
 
