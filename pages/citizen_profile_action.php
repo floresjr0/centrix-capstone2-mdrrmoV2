@@ -63,7 +63,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $input = json_decode(file_get_contents('php://input'), true);
 
-if (!$input) {
+if (!is_array($input)) {
+
 
     echo json_encode(['ok' => false, 'error' => 'Invalid input.']);
 
