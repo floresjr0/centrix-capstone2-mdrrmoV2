@@ -444,7 +444,7 @@ $riskLabels = ['low'=>'LOW','medium'=>'MODERATE','high'=>'HIGH','extreme'=>'SEVE
       <div class="fm-member-list" id="fmMemberList"></div>
       <div class="fm-actions">
         <button type="button" class="fm-btn fm-btn-add" onclick="openMemberFormForAdd(event)">+ Add Family Member</button>
-        <button type="button" class="fm-btn fm-btn-alone" id="btnLivesAlone" onclick="confirmLivesAlone()">I live alone — solo household</button>
+        <!-- <button type="button" class="fm-btn fm-btn-alone" id="btnLivesAlone" onclick="confirmLivesAlone()">I live alone — solo household</button> -->
       </div>
       <div class="fm-inline-panel" id="fmInlinePanel" hidden>
         <div class="fm-inline-head">
