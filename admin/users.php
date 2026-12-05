@@ -23,8 +23,10 @@ if ($statusFilter === 'active') {
     $where[] = "u.is_active = 0";
 }
 if (!empty($search)) {
-    $where[] = "(u.full_name LIKE :search OR u.email LIKE :search)";
-    $params[':search'] = "%$search%";
+    // Separate placeholders: PDO (emulate prepares off) can't reuse one name twice.
+    $where[] = "(u.full_name LIKE :search_name OR u.email LIKE :search_email)";
+    $params[':search_name']  = "%$search%";
+    $params[':search_email'] = "%$search%";
 }
 $whereClause = !empty($where) ? "WHERE " . implode(" AND ", $where) : "";
 
