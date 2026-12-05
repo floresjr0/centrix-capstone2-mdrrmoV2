@@ -3,11 +3,18 @@
 
 date_default_timezone_set('Asia/Manila');
 
-// TODO: Change these to your actual database credentials.
-const DB_HOST = 'localhost';
-const DB_NAME = 'mdrrmo_db';
-const DB_USER = 'root';
-const DB_PASS = '';
+// Server-only overrides (e.g. Hostinger DB credentials) live OUTSIDE public_html
+// so Git deployments never overwrite them. The file only needs define() calls.
+$serverConfigFile = dirname(__DIR__, 2) . '/centrix-config.php';
+if (is_file($serverConfigFile)) {
+    require_once $serverConfigFile;
+}
+
+// Local XAMPP defaults, used only when the server file doesn't define them.
+defined('DB_HOST') || define('DB_HOST', 'srv2050.hstgr.io');
+defined('DB_NAME') || define('DB_NAME', 'u148239449_mdrrmoFinal');
+defined('DB_USER') || define('DB_USER', 'u148239449_centrix');
+defined('DB_PASS') || define('DB_PASS', 'Martefloresjr09');
 
 // Mail settings for PHPMailer (configure according to your SMTP provider)
 const MAIL_FROM_ADDRESS  = 'centrixomdrrmo@gmail.com'; //old email ko
